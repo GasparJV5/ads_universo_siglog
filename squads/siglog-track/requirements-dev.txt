@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==8.3.4
+pytest-cov==6.0.0
+flake8
+black  # sem versao fixa: o CI da plataforma instala a mais recente
+openapi-spec-validator==0.7.1
