@@ -1,0 +1,11 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+psycopg[binary]==3.3.9
+PyJWT==2.14.0
+SQLAlchemy==2.0.36
+alembic==1.20.1
+pwdlib[argon2]==0.3.0
+httpx==0.28.1
+jsonschema==4.23.0
+PyYAML==6.0.2
+openapi-spec-validator==0.7.1
