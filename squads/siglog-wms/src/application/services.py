@@ -337,7 +337,7 @@ class WmsService:
             lines = [line for line in lines if line["addressCode"] == address]
 
         start = (page - 1) * size
-        return lines[start : start + size]
+        return lines[start:start + size]  # fmt: skip
 
     def get_product_inventory(self, product_id: str) -> list[dict]:
         product_id = self._resolve_product_id(product_id)
