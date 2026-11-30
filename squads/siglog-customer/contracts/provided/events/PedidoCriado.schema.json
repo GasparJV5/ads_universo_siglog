@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://siglog.local/contracts/customer/PedidoCriado.schema.json",
+  "title": "PedidoCriado",
+  "description": "Evento OFICIAL (catálogo corporativo, nº 1). Pedido criado a partir de uma cotação válida. Consumidores: WMS (iniciar separação) e Financeiro (frete e cobrança).",
+  "type": "object",
+  "required": [
+    "eventType",
+    "version",
+    "eventId",
+    "occurredAt",
+    "producer",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "eventType": {
+      "const": "PedidoCriado"
+    },
+    "version": {
+      "const": "1.0"
+    },
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 único. Consumidores devem deduplicar por este campo (entrega at-least-once)."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC, ISO-8601 (ex.: 2026-10-15T14:30:00Z)"
+    },
+    "producer": {
+      "const": "siglog-customer"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "pedidoId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "clienteId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "origem": {
+          "type": "string"
+        },
+        "destino": {
+          "type": "string"
+        },
+        "itens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sku": {
+                "type": "string"
+              },
+              "quantidade": {
+                "type": "integer"
+              },
+              "pesoKg": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "sku",
+              "quantidade",
+              "pesoKg"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tipoCarga": {
+          "enum": [
+            "SECA",
+            "REFRIGERADA",
+            "PERIGOSA"
+          ]
+        },
+        "slaHoras": {
+          "type": "integer"
+        },
+        "cotacaoId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "volumeM3": {
+          "type": "number"
+        },
+        "valorEstimadoBRL": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+)?$",
+          "description": "valor monetário como texto decimal (ex.: \"290.40\")"
+        }
+      },
+      "required": [
+        "pedidoId",
+        "clienteId",
+        "origem",
+        "destino",
+        "itens",
+        "tipoCarga",
+        "slaHoras",
+        "cotacaoId",
+        "volumeM3",
+        "valorEstimadoBRL"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

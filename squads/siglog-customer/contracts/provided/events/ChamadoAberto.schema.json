@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://siglog.local/contracts/customer/ChamadoAberto.schema.json",
+  "title": "ChamadoAberto",
+  "description": "Evento local: chamado de atendimento aberto no SAC (indicadores).",
+  "type": "object",
+  "required": [
+    "eventType",
+    "version",
+    "eventId",
+    "occurredAt",
+    "producer",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "eventType": {
+      "const": "ChamadoAberto"
+    },
+    "version": {
+      "const": "1.0"
+    },
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 único. Consumidores devem deduplicar por este campo (entrega at-least-once)."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC, ISO-8601 (ex.: 2026-10-15T14:30:00Z)"
+    },
+    "producer": {
+      "const": "siglog-customer"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "ticketId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "clienteId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "pedidoId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "categoria": {
+          "type": "string"
+        },
+        "prioridade": {
+          "enum": [
+            "ALTA",
+            "MEDIA",
+            "BAIXA"
+          ]
+        }
+      },
+      "required": [
+        "ticketId",
+        "clienteId",
+        "pedidoId",
+        "categoria",
+        "prioridade"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

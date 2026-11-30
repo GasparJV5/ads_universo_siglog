@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://siglog.local/contracts/customer/EntregaAvaliada.schema.json",
+  "title": "EntregaAvaliada",
+  "description": "Evento OFICIAL (catálogo corporativo, nº 10). Cliente avaliou a entrega. Consumidores: Frota, People e WMS. `viagemId` e `entregueNoPrazo` ficam nulos até a integração com Frota/Track.",
+  "type": "object",
+  "required": [
+    "eventType",
+    "version",
+    "eventId",
+    "occurredAt",
+    "producer",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "eventType": {
+      "const": "EntregaAvaliada"
+    },
+    "version": {
+      "const": "1.0"
+    },
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 único. Consumidores devem deduplicar por este campo (entrega at-least-once)."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC, ISO-8601 (ex.: 2026-10-15T14:30:00Z)"
+    },
+    "producer": {
+      "const": "siglog-customer"
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "avaliacaoId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "pedidoId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "viagemId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nota": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "comentario": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entregueNoPrazo": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "clienteId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "avaliacaoId",
+        "pedidoId",
+        "viagemId",
+        "nota",
+        "comentario",
+        "entregueNoPrazo",
+        "clienteId"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
