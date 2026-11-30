@@ -1,11 +1,9 @@
-
 import os
 import hmac
 
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-
 
 bearer_scheme = HTTPBearer(
     auto_error=False,

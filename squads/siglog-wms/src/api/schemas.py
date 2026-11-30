@@ -1,4 +1,5 @@
 """Modelos de entrada e saída da API (seguem o openapi.yaml)."""
+
 from pydantic import BaseModel, Field
 
 NonEmpty = Field(min_length=1)

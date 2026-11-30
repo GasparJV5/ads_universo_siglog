@@ -1,4 +1,3 @@
-
 """Gerencia conexões diretas com o PostgreSQL."""
 
 import os
@@ -11,9 +10,7 @@ def get_connection():
     database_url = os.environ.get("DATABASE_URL", "").strip()
 
     if not database_url:
-        raise RuntimeError(
-            "A variável DATABASE_URL não está configurada."
-        )
+        raise RuntimeError("A variável DATABASE_URL não está configurada.")
 
     return psycopg.connect(
         database_url,

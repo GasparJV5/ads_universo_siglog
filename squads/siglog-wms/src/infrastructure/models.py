@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from decimal import Decimal
 
@@ -18,10 +17,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.infrastructure.database import Base
 
-
 # ------------------------------------------------------------
 # PRODUTOS - TABELA LEGADA (PUBLIC)
 # ------------------------------------------------------------
+
 
 class ProductModel(Base):
     __tablename__ = "products"
@@ -38,20 +37,18 @@ class ProductModel(Base):
 # PRODUTOS - NOVA ESTRUTURA WMS
 # ------------------------------------------------------------
 
+
 class WmsProductModel(Base):
     __tablename__ = "produto"
-    __table_args__ = (UniqueConstraint("empresa_id", "sku", name="uq_wms_produto_empresa_sku"), {"schema": "wms"})
+    __table_args__ = (
+        UniqueConstraint("empresa_id", "sku", name="uq_wms_produto_empresa_sku"),
+        {"schema": "wms"},
+    )
 
-    id: Mapped[str] = mapped_column(
-        UUID(as_uuid=False), primary_key=True
-    )
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True)
     sku: Mapped[str] = mapped_column(Text, nullable=False)
-    description: Mapped[str] = mapped_column(
-        "descricao", Text, nullable=False
-    )
-    unit: Mapped[str] = mapped_column(
-        "unidade", Text, nullable=False
-    )
+    description: Mapped[str] = mapped_column("descricao", Text, nullable=False)
+    unit: Mapped[str] = mapped_column("unidade", Text, nullable=False)
 
     company_id: Mapped[str] = mapped_column(
         "empresa_id",
@@ -62,9 +59,7 @@ class WmsProductModel(Base):
     weight_kg: Mapped[Decimal | None] = mapped_column(
         "peso_kg", Numeric(10, 3), nullable=True
     )
-    volume_m3: Mapped[Decimal | None] = mapped_column(
-        Numeric(10, 4), nullable=True
-    )
+    volume_m3: Mapped[Decimal | None] = mapped_column(Numeric(10, 4), nullable=True)
     controls_lot: Mapped[bool] = mapped_column(
         "controla_lote",
         Boolean,
@@ -110,6 +105,7 @@ class WmsProductModel(Base):
 # ENDEREÇOS
 # ------------------------------------------------------------
 
+
 class AddressModel(Base):
     __tablename__ = "addresses"
 
@@ -118,23 +114,20 @@ class AddressModel(Base):
     aisle: Mapped[str | None] = mapped_column(String(50), nullable=True)
     shelf: Mapped[str | None] = mapped_column(String(50), nullable=True)
     level: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    active: Mapped[bool] = mapped_column(
-        Boolean, default=True, nullable=False
-    )
+    active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
 
 # ------------------------------------------------------------
 # RECEBIMENTOS
 # ------------------------------------------------------------
 
+
 class ReceiptModel(Base):
     __tablename__ = "receipts"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     cargo_id: Mapped[str] = mapped_column(String(100), nullable=False)
-    invoice_number: Mapped[str | None] = mapped_column(
-        String(100), nullable=True
-    )
+    invoice_number: Mapped[str | None] = mapped_column(String(100), nullable=True)
     status: Mapped[str] = mapped_column(
         String(30), default="AGUARDANDO", nullable=False
     )
@@ -148,47 +141,34 @@ class ReceiptModel(Base):
 class ReceiptItemModel(Base):
     __tablename__ = "receipt_items"
 
-    receipt_id: Mapped[str] = mapped_column(
-        ForeignKey("receipts.id"), primary_key=True
-    )
-    product_id: Mapped[str] = mapped_column(
-        ForeignKey("products.id"), primary_key=True
-    )
+    receipt_id: Mapped[str] = mapped_column(ForeignKey("receipts.id"), primary_key=True)
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), primary_key=True)
     expected_quantity: Mapped[int] = mapped_column(Integer, nullable=False)
-    counted_quantity: Mapped[int | None] = mapped_column(
-        Integer, nullable=True
-    )
+    counted_quantity: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
-    receipt: Mapped["ReceiptModel"] = relationship(
-        back_populates="items"
-    )
+    receipt: Mapped["ReceiptModel"] = relationship(back_populates="items")
 
 
 # ------------------------------------------------------------
 # ESTOQUE
 # ------------------------------------------------------------
 
+
 class StockBalanceModel(Base):
     __tablename__ = "stock_balances"
 
-    product_id: Mapped[str] = mapped_column(
-        ForeignKey("products.id"), primary_key=True
-    )
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), primary_key=True)
     address_code: Mapped[str] = mapped_column(
         ForeignKey("addresses.code"), primary_key=True
     )
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
-    reserved_quantity: Mapped[int] = mapped_column(
-        Integer, default=0, nullable=False
-    )
+    reserved_quantity: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
 
 class AwaitingStorageModel(Base):
     __tablename__ = "awaiting_storage"
 
-    product_id: Mapped[str] = mapped_column(
-        ForeignKey("products.id"), primary_key=True
-    )
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), primary_key=True)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
@@ -196,9 +176,7 @@ class InventoryMovementModel(Base):
     __tablename__ = "inventory_movements"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    product_id: Mapped[str] = mapped_column(
-        ForeignKey("products.id"), nullable=False
-    )
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), nullable=False)
     type: Mapped[str] = mapped_column(String(20), nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     address_code: Mapped[str] = mapped_column(
@@ -211,16 +189,13 @@ class InventoryMovementModel(Base):
 # SEPARAÇÃO (PICKING)
 # ------------------------------------------------------------
 
+
 class PickingOrderModel(Base):
     __tablename__ = "picking_orders"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    order_id: Mapped[str] = mapped_column(
-        String(100), nullable=False, index=True
-    )
-    status: Mapped[str] = mapped_column(
-        String(30), default="CRIADA", nullable=False
-    )
+    order_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(30), default="CRIADA", nullable=False)
 
     items: Mapped[list["PickingItemModel"]] = relationship(
         back_populates="picking",
@@ -234,57 +209,43 @@ class PickingItemModel(Base):
     picking_id: Mapped[str] = mapped_column(
         ForeignKey("picking_orders.id"), primary_key=True
     )
-    product_id: Mapped[str] = mapped_column(
-        ForeignKey("products.id"), primary_key=True
-    )
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), primary_key=True)
     address_code: Mapped[str] = mapped_column(
         ForeignKey("addresses.code"), primary_key=True
     )
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
-    picked: Mapped[bool] = mapped_column(
-        Boolean, default=False, nullable=False
-    )
+    picked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
-    picking: Mapped["PickingOrderModel"] = relationship(
-        back_populates="items"
-    )
+    picking: Mapped["PickingOrderModel"] = relationship(back_populates="items")
 
 
 # ------------------------------------------------------------
 # EMBALAGEM (PACKING)
 # ------------------------------------------------------------
 
+
 class PackingOrderModel(Base):
     __tablename__ = "packing_orders"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    order_id: Mapped[str] = mapped_column(
-        String(100), unique=True, nullable=False
-    )
+    order_id: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     volumes: Mapped[int] = mapped_column(Integer, nullable=False)
-    status: Mapped[str] = mapped_column(
-        String(30), default="EMBALADA", nullable=False
-    )
-    shipped: Mapped[bool] = mapped_column(
-        Boolean, default=False, nullable=False
-    )
+    status: Mapped[str] = mapped_column(String(30), default="EMBALADA", nullable=False)
+    shipped: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
 
 # ------------------------------------------------------------
 # EXPEDIÇÃO (SHIPMENT)
 # ------------------------------------------------------------
 
+
 class ShipmentModel(Base):
     __tablename__ = "shipments"
 
-    shipment_id: Mapped[str] = mapped_column(
-        String(36), primary_key=True
-    )
+    shipment_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     destination: Mapped[str] = mapped_column(String(255), nullable=False)
     shipped_at: Mapped[str] = mapped_column(String(40), nullable=False)
-    status: Mapped[str] = mapped_column(
-        String(30), default="EXPEDIDA", nullable=False
-    )
+    status: Mapped[str] = mapped_column(String(30), default="EXPEDIDA", nullable=False)
 
     orders: Mapped[list["ShipmentOrderModel"]] = relationship(
         back_populates="shipment",
@@ -302,6 +263,4 @@ class ShipmentOrderModel(Base):
         ForeignKey("packing_orders.order_id"), primary_key=True
     )
 
-    shipment: Mapped["ShipmentModel"] = relationship(
-        back_populates="orders"
-    )
+    shipment: Mapped["ShipmentModel"] = relationship(back_populates="orders")

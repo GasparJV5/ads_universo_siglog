@@ -14,5 +14,7 @@ def create_picking(body: schemas.PickingCreate, svc: WmsService = Depends(get_se
 
 
 @router.post("/{id}/pick", response_model=schemas.PickingOrder)
-def confirm_pick(id: str, body: schemas.PickConfirm, svc: WmsService = Depends(get_service)):
+def confirm_pick(
+    id: str, body: schemas.PickConfirm, svc: WmsService = Depends(get_service)
+):
     return svc.confirm_pick(id, body.productId, body.quantity)

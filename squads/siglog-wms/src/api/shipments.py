@@ -8,7 +8,9 @@ router = APIRouter(prefix="/shipments", tags=["Shipments"])
 
 
 @router.post("", status_code=201, response_model=schemas.Shipment)
-def create_shipment(body: schemas.ShipmentCreate, svc: WmsService = Depends(get_service)):
+def create_shipment(
+    body: schemas.ShipmentCreate, svc: WmsService = Depends(get_service)
+):
     return svc.create_shipment(body.orderIds, body.destination)
 
 

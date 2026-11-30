@@ -1,4 +1,3 @@
-
 """Casos de uso do WMS (UC01 a UC10).
 
 Orquestra o domínio, grava no repositório e publica os eventos.
@@ -154,7 +153,11 @@ class WmsService:
         return [
             asdict(product)
             for product in sorted(
-                (p for p in self.store.products.values() if self._visible_to(p, empresa_id)),
+                (
+                    p
+                    for p in self.store.products.values()
+                    if self._visible_to(p, empresa_id)
+                ),
                 key=lambda item: (item.description.lower(), item.sku.lower()),
             )
         ]
@@ -210,19 +213,13 @@ class WmsService:
                 status=422,
             )
 
-        resolved_items = [
-            (self._resolve_product_id(pid), qty)
-            for pid, qty in items
-        ]
+        resolved_items = [(self._resolve_product_id(pid), qty) for pid, qty in items]
 
         receipt = Receipt(
             id=str(uuid4()),
             cargo_id=cargo_id,
             invoice_number=invoice_number,
-            items=[
-                ReceiptItem(pid, qty)
-                for pid, qty in resolved_items
-            ],
+            items=[ReceiptItem(pid, qty) for pid, qty in resolved_items],
         )
 
         self.store.receipts[receipt.id] = receipt
@@ -239,8 +236,7 @@ class WmsService:
             raise not_found("RECEIPT_NOT_FOUND", "Receipt not found")
 
         resolved_counted = [
-            (self._resolve_product_id(pid), qty)
-            for pid, qty in counted
+            (self._resolve_product_id(pid), qty) for pid, qty in counted
         ]
 
         counted_by_product = dict(resolved_counted)
@@ -338,14 +334,10 @@ class WmsService:
         lines = self.store.inventory.lines()
 
         if address:
-            lines = [
-                line
-                for line in lines
-                if line["addressCode"] == address
-            ]
+            lines = [line for line in lines if line["addressCode"] == address]
 
         start = (page - 1) * size
-        return lines[start:start + size]
+        return lines[start : start + size]
 
     def get_product_inventory(self, product_id: str) -> list[dict]:
         product_id = self._resolve_product_id(product_id)
@@ -379,8 +371,7 @@ class WmsService:
         items: list[tuple[str, int]],
     ) -> dict:
         if any(
-            picking.order_id == order_id
-            and picking.status != "CANCELADA"
+            picking.order_id == order_id and picking.status != "CANCELADA"
             for picking in self.store.pickings.values()
         ):
             raise DomainError(
@@ -464,8 +455,7 @@ class WmsService:
             (
                 item
                 for item in self.store.pickings.values()
-                if item.order_id == order_id
-                and item.status != "CANCELADA"
+                if item.order_id == order_id and item.status != "CANCELADA"
             ),
             None,
         )

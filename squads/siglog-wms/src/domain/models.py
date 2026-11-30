@@ -2,6 +2,7 @@
 
 Esta camada não conhece FastAPI, banco de dados nem RabbitMQ.
 """
+
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -218,7 +219,9 @@ class PickingOrder:
             )
         for line in lines:
             line.picked = True
-        self.status = "SEPARADA" if all(i.picked for i in self.items) else "EM_SEPARACAO"
+        self.status = (
+            "SEPARADA" if all(i.picked for i in self.items) else "EM_SEPARACAO"
+        )
         return lines
 
 

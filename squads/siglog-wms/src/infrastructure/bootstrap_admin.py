@@ -1,4 +1,3 @@
-
 """Cria o primeiro administrador do SIG-Log WMS."""
 
 import getpass
@@ -8,7 +7,6 @@ from pwdlib import PasswordHash
 from sqlalchemy import text
 
 from src.infrastructure.database import SessionLocal
-
 
 password_hasher = PasswordHash.recommended()
 
@@ -21,10 +19,7 @@ def solicitar_dados():
         raise ValueError("Informe um nome com ate 150 caracteres.")
 
     email = input("Email: ").strip().lower()
-    if (
-        len(email) > 255
-        or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email)
-    ):
+    if len(email) > 255 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise ValueError("Informe um endereco de email valido.")
 
     senha = getpass.getpass("Crie uma senha (minimo 12 caracteres): ")
@@ -49,9 +44,7 @@ def criar_administrador():
     with SessionLocal() as session:
         with session.begin():
             # Impede duas inicializacoes simultaneas.
-            session.execute(
-                text("SELECT pg_advisory_xact_lock(731904281)")
-            )
+            session.execute(text("SELECT pg_advisory_xact_lock(731904281)"))
 
             total_usuarios = session.execute(
                 text("SELECT COUNT(*) FROM public.usuario")
@@ -63,27 +56,21 @@ def criar_administrador():
                     "A inicializacao do primeiro administrador foi encerrada."
                 )
 
-            empresas = session.execute(
-                text("""
+            empresas = session.execute(text("""
                     SELECT id, razao_social
                     FROM public.empresa
                     WHERE status = 'ATIVA'
                     ORDER BY razao_social
-                """)
-            ).mappings().all()
+                """)).mappings().all()
 
             if not empresas:
-                raise RuntimeError(
-                    "Nenhuma empresa ativa foi encontrada."
-                )
+                raise RuntimeError("Nenhuma empresa ativa foi encontrada.")
 
             print("\nEmpresas ativas:")
             for indice, empresa in enumerate(empresas, start=1):
                 print(f"{indice}. {empresa['razao_social']}")
 
-            escolha = input(
-                "\nDigite o numero da empresa: "
-            ).strip()
+            escolha = input("\nDigite o numero da empresa: ").strip()
 
             if not escolha.isdigit():
                 raise ValueError("Selecao de empresa invalida.")
@@ -95,15 +82,13 @@ def criar_administrador():
 
             empresa_id = empresas[indice - 1]["id"]
 
-            perfil = session.execute(
-                text("""
+            perfil = session.execute(text("""
                     SELECT id
                     FROM public.perfil
                     WHERE LOWER(nome) = LOWER('Administrador')
                       AND empresa_id IS NULL
                     LIMIT 1
-                """)
-            ).first()
+                """)).first()
 
             if perfil:
                 perfil_id = perfil.id
@@ -118,8 +103,7 @@ def criar_administrador():
                     {"perfil_id": perfil_id},
                 )
             else:
-                perfil_id = session.execute(
-                    text("""
+                perfil_id = session.execute(text("""
                         INSERT INTO public.perfil
                             (nome, descricao, empresa_id, ativo)
                         VALUES
@@ -130,8 +114,7 @@ def criar_administrador():
                                 TRUE
                             )
                         RETURNING id
-                    """)
-                ).scalar_one()
+                    """)).scalar_one()
 
             session.execute(
                 text("""

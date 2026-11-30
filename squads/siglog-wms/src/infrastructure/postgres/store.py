@@ -1,4 +1,3 @@
-
 """Persistência PostgreSQL do SIG-Log WMS.
 
 Carrega os dados do PostgreSQL para as entidades de domínio e sincroniza
@@ -63,9 +62,7 @@ class PostgresStore:
 
         # Carrega somente produtos da empresa autenticada.
         company_products = self.session.scalars(
-            select(WmsProductModel).where(
-                WmsProductModel.company_id == self.empresa_id
-            )
+            select(WmsProductModel).where(WmsProductModel.company_id == self.empresa_id)
         )
 
         for model in company_products:
@@ -175,27 +172,22 @@ class PostgresStore:
     def _belongs_to_company(self, product_id: str) -> bool:
         """Verifica se o produto pertence à empresa da requisição."""
 
-        return (
-            self.product_company_ids.get(str(product_id))
-            == self.empresa_id
-        )
+        return self.product_company_ids.get(str(product_id)) == self.empresa_id
 
     def has_sku(self, sku: str) -> bool:
         """Verifica SKU na tabela legada, que possui unicidade global."""
 
-        return self.session.scalar(
-            select(ProductModel.id)
-            .where(ProductModel.sku == sku)
-            .limit(1)
-        ) is not None
+        return (
+            self.session.scalar(
+                select(ProductModel.id).where(ProductModel.sku == sku).limit(1)
+            )
+            is not None
+        )
 
     def has_product_id(self, product_id: str) -> bool:
         """Verifica se existe produto da empresa atual."""
 
-        return (
-            str(product_id) in self.products
-            and self._belongs_to_company(product_id)
-        )
+        return str(product_id) in self.products and self._belongs_to_company(product_id)
 
     def save_product(self, product: Product) -> None:
         """Salva produto associado à empresa autenticada."""
@@ -204,13 +196,8 @@ class PostgresStore:
 
         existing_company_id = self.product_company_ids.get(product_id)
 
-        if (
-            existing_company_id is not None
-            and existing_company_id != self.empresa_id
-        ):
-            raise ValueError(
-                "Não é permitido alterar produto de outra empresa."
-            )
+        if existing_company_id is not None and existing_company_id != self.empresa_id:
+            raise ValueError("Não é permitido alterar produto de outra empresa.")
 
         self.products[product_id] = product
         self.product_company_ids[product_id] = self.empresa_id
@@ -320,9 +307,7 @@ class PostgresStore:
             )
 
         # Saldos de estoque.
-        for (product_id, address_code), quantity in (
-            self.inventory._balance.items()
-        ):
+        for (product_id, address_code), quantity in self.inventory._balance.items():
             self.session.merge(
                 StockBalanceModel(
                     product_id=product_id,

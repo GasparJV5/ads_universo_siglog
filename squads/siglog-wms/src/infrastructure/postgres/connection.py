@@ -1,4 +1,5 @@
 """Gerencia conexões com o PostgreSQL."""
+
 import os
 
 import psycopg

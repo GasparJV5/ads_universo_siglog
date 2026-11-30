@@ -1,4 +1,3 @@
-
 """Persistência em memória para testes."""
 
 from src.domain.models import Inventory

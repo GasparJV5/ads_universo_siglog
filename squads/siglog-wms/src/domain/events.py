@@ -4,6 +4,7 @@ Os eventos seguem o contrato events.schema.json (versão 1). Esta função só
 monta o dicionário; quem publica (memória hoje, RabbitMQ depois) fica na
 camada de infraestrutura.
 """
+
 from datetime import datetime, timezone
 from uuid import uuid4
 
