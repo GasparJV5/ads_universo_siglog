@@ -1,0 +1,5 @@
+-r requirements-app.txt
+# Usados pelos testes no CI da plataforma (que instala este arquivo + flake8/black/pytest/pytest-cov)
+httpx==0.28.1
+jsonschema==4.23.0
+pyyaml==6.0.2
