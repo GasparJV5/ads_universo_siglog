@@ -1,5 +1,7 @@
 """Login por e-mail e senha: valida no Postgres e emite o JWT usado pelo require_auth."""
+
 import os
+import re
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -11,7 +13,9 @@ from pydantic import BaseModel
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 _hasher = PasswordHash.recommended()
-_DUMMY_HASH = _hasher.hash("senha-ficticia")  # evita revelar se o e-mail existe pelo tempo de resposta
+_DUMMY_HASH = _hasher.hash(
+    "senha-ficticia"
+)  # evita revelar se o e-mail existe pelo tempo de resposta
 TOKEN_HORAS = int(os.getenv("JWT_EXPIRES_HOURS", "8"))
 
 SQL = """
@@ -56,7 +60,9 @@ def login(dados: LoginIn):
     if not _hasher.verify(dados.senha, senha_hash):
         raise _credenciais_invalidas()
     if u_status != "ATIVO" or e_status != "ATIVA":
-        raise HTTPException(status_code=403, detail="Usuário ou empresa sem acesso ativo")
+        raise HTTPException(
+            status_code=403, detail="Usuário ou empresa sem acesso ativo"
+        )
 
     exp = datetime.now(timezone.utc) + timedelta(hours=TOKEN_HORAS)
     token = jwt.encode(
@@ -73,7 +79,6 @@ def login(dados: LoginIn):
 
 
 # ---------- Primeiro acesso (cadastro do administrador pela tela) ----------
-import re
 
 
 class RegistroIn(BaseModel):
@@ -97,7 +102,9 @@ def status_cadastro():
         with psycopg.connect(_url_banco()) as conn:
             total = conn.execute("SELECT COUNT(*) FROM public.usuario").fetchone()[0]
     except psycopg.errors.UndefinedTable:
-        raise HTTPException(status_code=503, detail="Tabelas não criadas: rode a migration")
+        raise HTTPException(
+            status_code=503, detail="Tabelas não criadas: rode a migration"
+        )
     return {"precisa_cadastro": total == 0}
 
 
@@ -111,7 +118,9 @@ def registrar_empresa(dados: RegistroIn):
     if "@" not in email:
         raise HTTPException(status_code=422, detail="E-mail inválido")
     if len(dados.senha) < 8:
-        raise HTTPException(status_code=422, detail="A senha deve ter pelo menos 8 caracteres")
+        raise HTTPException(
+            status_code=422, detail="A senha deve ter pelo menos 8 caracteres"
+        )
     if not dados.razao_social.strip() or not dados.nome.strip():
         raise HTTPException(status_code=422, detail="Preencha razão social e nome")
 
@@ -131,11 +140,13 @@ def registrar_empresa(dados: RegistroIn):
                    WHERE empresa_id IS NULL AND LOWER(nome) = 'administrador'"""
             ).fetchone()
 
-            perfil_id = row[0] if row else conn.execute(
-                """INSERT INTO public.perfil (nome, descricao)
+            perfil_id = (
+                row[0]
+                if row
+                else conn.execute("""INSERT INTO public.perfil (nome, descricao)
                    VALUES ('Administrador', 'Acesso total')
-                   RETURNING id"""
-            ).fetchone()[0]
+                   RETURNING id""").fetchone()[0]
+            )
 
             conn.execute(
                 """INSERT INTO public.usuario
