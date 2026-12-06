@@ -1,0 +1,7 @@
+Flask>=3.0
+PyYAML>=6.0              # teste de contrato do openapi.yaml
+python-dotenv>=1.0       # lê o .env (mesmas variáveis dos scripts de migrations/seeds)
+psycopg[binary]>=3.2     # PostgreSQL (mesmo driver dos scripts executar_migrations/seeds)
+pytest>=8.0              # execução dos testes
+pika>=1.3                # RabbitMQEventPublisher (outbox_relay / RabbitMQ)
+prometheus-client>=0.20  # métricas /metrics para Prometheus e Grafana
