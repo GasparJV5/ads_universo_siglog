@@ -42,20 +42,23 @@ src/
 
 ```
 .
-├── database/                    # Migrations e scripts SQL do banco de dados
-│   ├── migrations/              # Scripts 000 a 003 (estrutura, descansos e alocações)
-│   └── scripts/                 # Executores de migrations e seeds em Python
+├── database/                    # Migrations (000–003), seeds (001–002) e scripts Python
+├── docs/                        # Documentação técnica, ADRs, eventos e guias (Supabase/DER)
 ├── monitoring/                  # Configurações de observabilidade (Prometheus, Grafana, OTel)
-├── siglog-people-backend_BD/    # Código-fonte oficial do backend consolidado (DDD)
-│   ├── src/                     # Camadas domain, application, infrastructure, api
-│   ├── tests/                   # 105 testes (unitários, integração e contrato OpenAPI)
-│   └── openapi.yaml             # Contrato definitivo OpenAPI 3.0
+├── scripts/                     # Empacotador de entrega limpa (gerar_zip.ps1)
+├── src/                         # Código-fonte oficial do backend consolidado (DDD)
 ├── static/                      # Interface Web Corporativa do Frontend (João)
-│   ├── css/app.css              # Estilos visuais e componentes corporativos
-│   ├── js/api.js                # Camada desacoplada de comunicação HTTP (Porta 5005)
+│   ├── css/app.css              # Estilos visuais, tipografia e componentes corporativos
+│   ├── js/api.js                # Cliente HTTP desacoplado (Porta 5005 / origem dinâmica)
 │   ├── js/app.js                # Controladores de UI, máscaras e validação defensiva
 │   └── index.html               # Aplicação SPA executiva com navegação por perfil
-├── docker-compose.yml           # Orquestração dos serviços de infraestrutura
+├── tests/                       # 119 testes (unitários, integração e contrato OpenAPI)
+├── INICIAR_E_VALIDAR.bat        # Instalador, subida e validador automático no Windows
+├── Dockerfile                   # Imagem Docker não-root (USER appuser)
+├── docker-compose.yml           # Orquestração local completa (Postgres 18 + RabbitMQ + API)
+├── docker-compose.supabase.yml  # Orquestração conectada ao Supabase (nuvem)
+├── openapi.yaml                 # Contrato definitivo OpenAPI 3.0.3
+├── requirements.txt             # Dependências Python oficiais
 ├── .env.example                 # Modelo de variáveis de ambiente
 └── README.md                    # Documentação consolidada da entrega
 ```
@@ -69,8 +72,8 @@ src/
 * **Git** instalado.
 * **Docker Desktop** (necessário para persistência PostgreSQL e observabilidade).
 
-### 4.2. Preparação do Ambiente Virtual Python
-Abra o terminal (PowerShell no Windows ou Bash no Linux) na raiz do projeto:
+### 4.2. Preparação do Ambiente Virtual Python (Opcional se usar Docker)
+Abra o terminal dentro de `squads/siglog-people/`:
 
 ```powershell
 # Criação do ambiente virtual
@@ -83,7 +86,7 @@ python -m venv .venv
 source .venv/bin/activate
 
 # Instalação das dependências oficiais
-pip install -r siglog-people-backend_BD/requirements.txt
+pip install -r requirements.txt
 ```
 
 ### 4.3. Configuração de Variáveis de Ambiente
@@ -132,10 +135,9 @@ Para que qualquer máquina compartilhe os mesmos dados na nuvem:
 ---
 
 ### MODO D: Execução Local em Memória (Rápida / Sem Docker)
-Ideal para testes unitários ou validação rápida sem subir containers:
+Ideal para testes unitários ou validação rápida sem subir containers (execute dentro de `squads/siglog-people/`):
 
 ```powershell
-cd siglog-people-backend_BD
 python -m src.api.app
 ```
 
@@ -144,19 +146,17 @@ python -m src.api.app
 ---
 
 ### MODO E: Backend Local apontando para PostgreSQL em Docker
-Caso deseje rodar o Python fora do container contra o PostgreSQL do Docker:
+Caso deseje rodar o Python fora do container contra o PostgreSQL do Docker (dentro de `squads/siglog-people/`):
 
 ```powershell
 docker compose up -d postgres rabbitmq
-python siglog-people-backend_BD/database/scripts/executar_migrations.py
-python siglog-people-backend_BD/database/scripts/executar_seeds.py
+python database/scripts/executar_migrations.py
+python database/scripts/executar_seeds.py
 
 # No Windows (PowerShell):
-cd siglog-people-backend_BD
 $env:PERSISTENCE="postgres"; $env:POSTGRES_PASSWORD="siglog123"; python -m src.api.app
 
 # No Linux / macOS:
-cd siglog-people-backend_BD
 PERSISTENCE=postgres POSTGRES_PASSWORD=siglog123 python3 -m src.api.app
 ```
 
@@ -256,14 +256,17 @@ Defina no `.env` ou no `docker-compose.yml`:
 
 ## 10. Execução dos Testes Automatizados
 
-A suíte de testes cobre regras de negócio de domínio, casos de uso, repositórios e conformidade com a especificação OpenAPI:
+A suíte de testes cobre regras de negócio de domínio, casos de uso, repositórios e conformidade com a especificação OpenAPI (execute dentro de `squads/siglog-people/`):
 
 ```powershell
-# Execução da suíte completa de 105 testes:
-python -m unittest discover -s siglog-people-backend_BD/tests -t siglog-people-backend_BD
+# Via pytest com cobertura:
+PYTHONPATH=. pytest --cov=src --cov-fail-under=75 tests/
+
+# Ou via unittest padrão:
+python -m unittest discover -s tests -t .
 ```
 
-Todos os 105 testes devem passar com resultado `OK`.
+Os 114 testes em memória devem passar (`5` testes de integração em `tests/integration/test_postgres.py` só executam quando `POSTGRES_TEST_DB` está definido).
 
 ---
 
